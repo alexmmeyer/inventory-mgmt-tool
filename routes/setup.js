@@ -2,8 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { db, seats, stateCategories, stateCategoryMemberships } = require('../db/index');
 
-// Setup endpoint to seed database
-router.post('/setup', async (req, res) => {
+// Setup endpoint to seed database (both GET and POST for convenience)
+async function setupDatabase(req, res) {
   try {
     console.log('Starting database setup...');
     
