@@ -37,6 +37,7 @@ async function seed() {
               seat,
               seatingType: 'Row',
               directHoldName: null,
+              killName: null,
               notForSale: false,
               seatsIoStatus: 'free',
               isResale: false,
