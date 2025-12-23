@@ -1,4 +1,4 @@
-require('dotenv').config();
+// Note: On Heroku, environment variables are set directly, no need for dotenv
 const { db, seats, stateCategories, stateCategoryMemberships } = require('./db/index');
 
 async function setup() {
