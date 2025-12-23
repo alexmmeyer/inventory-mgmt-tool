@@ -1953,7 +1953,7 @@ async function switchMainSection(sectionName) {
 
 // --- State Categories Config ---
 let stateCategoriesData = [];
-const ALL_STATES = ['Open', 'In Cart', 'Sold', 'Reserved', 'Resold', 'Killed', 'Resale Listed'];
+const ALL_STATES = ['Open', 'In Cart', 'Sold', 'Reserved', 'Resold', 'Resale Listed'];
 
 async function loadStateCategories() {
   try {
