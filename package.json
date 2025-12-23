@@ -8,7 +8,8 @@
     "db:generate": "drizzle-kit generate:pg",
     "db:migrate": "drizzle-kit push:pg",
     "db:seed": "node db/seed.js",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "setup": "node setup-heroku.js"
   },
   "dependencies": {
     "express": "^4.18.2",
