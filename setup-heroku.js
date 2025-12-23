@@ -1,4 +1,13 @@
 // Note: On Heroku, environment variables are set directly, no need for dotenv
+// Verify DATABASE_URL is available
+if (!process.env.DATABASE_URL) {
+  console.error('ERROR: DATABASE_URL environment variable is not set!');
+  console.error('Make sure you have a Heroku Postgres addon installed.');
+  process.exit(1);
+}
+
+console.log('DATABASE_URL is set, connecting to:', process.env.DATABASE_URL.replace(/:[^:@]+@/, ':****@'));
+
 const { db, seats, stateCategories, stateCategoryMemberships } = require('./db/index');
 
 async function setup() {
