@@ -81,7 +81,10 @@ async function setupDatabase(req, res) {
     console.error('Error setting up database:', error);
     res.status(500).json({ error: 'Failed to setup database', details: error.message });
   }
-});
+}
+
+router.post('/setup', setupDatabase);
+router.get('/setup', setupDatabase);
 
 module.exports = router;
 
