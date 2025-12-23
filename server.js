@@ -3,6 +3,7 @@ const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const apiRoutes = require('./routes/api');
+const setupRoutes = require('./routes/setup');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,6 +15,8 @@ app.use(express.urlencoded({ extended: true }));
 
 // API routes
 app.use('/api', apiRoutes);
+// Setup route (for initial database seeding)
+app.use('/setup', setupRoutes);
 
 // Serve static files from the current directory
 app.use(express.static(path.join(__dirname)));
