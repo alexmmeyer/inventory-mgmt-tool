@@ -662,7 +662,7 @@ router.post('/state-categories/initialize-default', async (req, res) => {
       displayOrder: 0,
     }).returning();
     
-    // Add all states to "All" category (removed 'Killed' - kill feature no longer supported)
+    // Add all states to "All" category
     const allStates = ['Open', 'In Cart', 'Sold', 'Reserved', 'Resold', 'Resale Listed'];
     const memberships = allStates.map(stateName => ({
       categoryId: allCategory.id,

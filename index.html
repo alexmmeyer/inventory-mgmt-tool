@@ -234,17 +234,17 @@
         <h2>How State Categories Affect Seat Blocking</h2>
         <p>State categories determine how seats are grouped into blocks in the List View. Seats are grouped together when they share the same:</p>
         <ul>
-          <li><strong>Event</strong> - Must be in the same event</li>
-          <li><strong>Ticket Type</strong> - Must have the same ticket type</li>
-          <li><strong>Section</strong> - Must be in the same section</li>
-          <li><strong>Row</strong> - Must be in the same row</li>
-          <li><strong>Direct Hold</strong> - Both must have the same direct hold (or both have none)</li>
-          <li><strong>Direct Kill</strong> - Both must have the same direct kill (or both have none)</li>
-          <li><strong>Availability</strong> - Both must be "For Sale" or both "Not For Sale"</li>
-          <li><strong>State Category</strong> - Both seats' states must belong to the same state category (as configured below)</li>
+          <li><strong>Event</strong> - All seats be in the same event</li>
+          <li><strong>Category</strong> - All seats have the same seats.io category</li>
+          <li><strong>Seating Type</strong> - All seats must be in the same row or table</li>
+          <li><strong>Section</strong> - All seats be have the same section label</li>
+          <li><strong>Row / Table / Booth</strong> - All seats must have the same row, table, or booth label</li>
+          <li><strong>Direct Hold</strong> - All seats must have the same direct hold (or have none)</li>
+          <li><strong>Availability</strong> - All seats must be "For Sale" or "Not For Sale" (selectable / unselectable)</li>
+          <li><strong>State Category</strong> - All seats' states must belong to the same state category (as configured below)</li>
         </ul>
         <p><strong>Note:</strong> Seats must also be consecutive (adjacent seat numbers) to be grouped into a block. Each block displays a summary row showing the seat range, and can be expanded to show individual seat details.</p>
-        <p>To configure which states belong to which category, drag state pills between category cards. The first category (by display order) that contains a seat's state will be used for blocking.</p>
+        <h4>To configure which states belong to which category, drag state pills between category cards.</h4>
       </div>
       
       <div id="state-categories-container" class="state-categories-container">

@@ -903,7 +903,7 @@ function updateButtonStates() {
   let allResaleListed = true;
   let anyNotForSale = false;
   let anyResaleListed = false;
-  let anyRestrictedForReserve = false; // Sold, In Cart, Resold, Killed, or Resale Listed
+  let anyRestrictedForReserve = false; // Sold, In Cart, Resold, or Resale Listed
   
   for (const seatId of selectedSeats) {
     const seatEl = seatElementMap.get(seatId);
@@ -940,10 +940,10 @@ function updateButtonStates() {
   const resellBtn = document.getElementById('resell');
   const killBtn = document.getElementById('kill');
   
-  // Disable Add to Cart and Sell if any seat is Not For Sale or in a restricted state (Sold, In Cart, Resold, Killed, Resale Listed)
+  // Disable Add to Cart and Sell if any seat is Not For Sale or in a restricted state (Sold, In Cart, Resold, Resale Listed)
   if (addToCartBtn) addToCartBtn.disabled = anyNotForSale || anyRestrictedForReserve;
   if (sellBtn) sellBtn.disabled = anyNotForSale || anyRestrictedForReserve;
-  // Disable Reserve if any seat is Not For Sale or in a restricted state (Sold, In Cart, Resold, Killed, Resale Listed)
+  // Disable Reserve if any seat is Not For Sale or in a restricted state (Sold, In Cart, Resold, Resale Listed)
   if (reserveBtn) reserveBtn.disabled = anyNotForSale || anyRestrictedForReserve;
   if (listBtn) listBtn.disabled = !allSold;
   if (resellBtn) resellBtn.disabled = !allResaleListed;
@@ -1778,7 +1778,7 @@ async function updateAvailableSeatsTable() {
     '<th style="border:0.5px solid #e1e4e8;">Section</th>' +
     `<th style="border:0.5px solid #e1e4e8;">${rowColumnLabel}</th>` +
     '<th style="border:0.5px solid #e1e4e8;">Seat</th>' +
-  '<th style="border:0.5px solid #e1e4e8;">Num seats</th>' +
+  '<th style="border:0.5px solid #e1e4e8;">Quantity</th>' +
     '<th style="border:0.5px solid #e1e4e8;">Availability</th>' +
     '<th style="border:0.5px solid #e1e4e8;">State</th>' +
     '<th style="border:0.5px solid #e1e4e8;">Direct Hold</th>' +
