@@ -59,6 +59,15 @@ const stateCategoryMemberships = pgTable('state_category_memberships', {
   uniqueMembershipIdx: uniqueIndex('unique_membership_idx').on(table.categoryId, table.stateName),
 }));
 
+// Config table (key-value store for application settings)
+const config = pgTable('config', {
+  id: serial('id').primaryKey(),
+  key: varchar('key', { length: 100 }).notNull().unique(),
+  value: varchar('value', { length: 500 }),
+}, (table) => ({
+  uniqueKeyIdx: uniqueIndex('unique_key_idx').on(table.key),
+}));
+
 module.exports = {
   seats,
   indirectHolds,
@@ -66,5 +75,6 @@ module.exports = {
   indirectStates,
   stateCategories,
   stateCategoryMemberships,
+  config,
 };
 

@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { db, seats, indirectHolds, indirectKills, indirectStates, stateCategories, stateCategoryMemberships } = require('../db/index');
+const { db, seats, indirectHolds, indirectKills, indirectStates, stateCategories, stateCategoryMemberships, config } = require('../db/index');
 const { eq, and, or, inArray } = require('drizzle-orm');
 const { getRelatedEvents } = require('../services/propagation');
 
@@ -675,6 +675,53 @@ router.post('/state-categories/initialize-default', async (req, res) => {
   } catch (error) {
     console.error('Error initializing default state category:', error);
     res.status(500).json({ error: 'Failed to initialize default state category' });
+  }
+});
+
+// Get config value
+router.get('/config/:key', async (req, res) => {
+  try {
+    const { key } = req.params;
+    const [configItem] = await db.select().from(config).where(eq(config.key, key)).limit(1);
+    
+    if (!configItem) {
+      return res.json({ key, value: null });
+    }
+    
+    res.json({ key: configItem.key, value: configItem.value });
+  } catch (error) {
+    console.error('Error fetching config:', error);
+    res.status(500).json({ error: 'Failed to fetch config' });
+  }
+});
+
+// Set config value
+router.put('/config/:key', async (req, res) => {
+  try {
+    const { key } = req.params;
+    const { value } = req.body;
+    
+    // Check if config exists
+    const [existing] = await db.select().from(config).where(eq(config.key, key)).limit(1);
+    
+    if (existing) {
+      // Update existing
+      await db.update(config)
+        .set({ value: value !== null && value !== undefined ? String(value) : null })
+        .where(eq(config.key, key));
+    } else {
+      // Insert new
+      await db.insert(config).values({
+        key,
+        value: value !== null && value !== undefined ? String(value) : null,
+      });
+    }
+    
+    const [updated] = await db.select().from(config).where(eq(config.key, key)).limit(1);
+    res.json({ key: updated.key, value: updated.value });
+  } catch (error) {
+    console.error('Error setting config:', error);
+    res.status(500).json({ error: 'Failed to set config' });
   }
 });
 

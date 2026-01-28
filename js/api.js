@@ -292,6 +292,40 @@ async function initializeDefaultStateCategory() {
   return response.json();
 }
 
+/**
+ * Get config value
+ * @param {string} key - Config key
+ * @returns {Promise<string|null>} Config value or null if not set
+ */
+async function getConfig(key) {
+  const response = await fetch(`${API_BASE_URL}/config/${key}`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch config');
+  }
+  const data = await response.json();
+  return data.value;
+}
+
+/**
+ * Set config value
+ * @param {string} key - Config key
+ * @param {string} value - Config value
+ * @returns {Promise<Object>} Updated config object
+ */
+async function setConfig(key, value) {
+  const response = await fetch(`${API_BASE_URL}/config/${key}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ value }),
+  });
+  if (!response.ok) {
+    throw new Error('Failed to set config');
+  }
+  return response.json();
+}
+
 // Export for browser use
 if (typeof window !== 'undefined') {
   window.seatAPI = {
@@ -312,6 +346,8 @@ if (typeof window !== 'undefined') {
     deleteStateCategory,
     updateStateCategoryMemberships,
     initializeDefaultStateCategory,
+    getConfig,
+    setConfig,
   };
 }
 

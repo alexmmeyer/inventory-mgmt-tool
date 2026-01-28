@@ -1701,7 +1701,8 @@ async function updateAvailableSeatsTable() {
     const seat = filteredSeats[i];
     
     // Check if seat belongs to current block
-    if (currentBlock && 
+    const isConsecutive = currentBlock && currentBlock.seats[currentBlock.seats.length - 1].seat === seat.seat - 1;
+    const matchesBlockCriteria = currentBlock && 
         currentBlock.map === seat.map &&
         currentBlock.ticketType === seat.ticketType &&
         currentBlock.seatingType === seat.seatingType &&
@@ -1709,8 +1710,16 @@ async function updateAvailableSeatsTable() {
         currentBlock.row === seat.row &&
         currentBlock.directHold === seat.directHold &&
         currentBlock.availability === seat.availability &&
-        currentBlock.stateCategory === seat.stateCategory &&
-        currentBlock.seats[currentBlock.seats.length - 1].seat === seat.seat - 1) {
+        currentBlock.stateCategory === seat.stateCategory;
+    
+    // Check indirect holds if toggle is on
+    let matchesIndirectHolds = true;
+    if (requireIndirectHoldsForBlocking && currentBlock && matchesBlockCriteria) {
+      const lastSeatInBlock = currentBlock.seats[currentBlock.seats.length - 1];
+      matchesIndirectHolds = compareIndirectHolds(lastSeatInBlock, seat);
+    }
+    
+    if (currentBlock && isConsecutive && matchesBlockCriteria && matchesIndirectHolds) {
       // Add to current block (consecutive seat)
       currentBlock.seats.push(seat);
     } else {
@@ -1934,9 +1943,10 @@ async function switchMainSection(sectionName) {
   if (sectionName === 'prototype') {
     prototypeSection.classList.add('active');
     configSection.classList.remove('active');
-    // Reload state categories to get latest configuration
+    // Reload state categories and toggle state to get latest configuration
     await loadStateCategories();
-    // If list view is active, update the table to reflect new state category config
+    await loadIndirectHoldsToggle();
+    // If list view is active, update the table to reflect new configuration
     const listView = document.getElementById('list-view');
     if (listView && listView.classList.contains('active')) {
       await updateAvailableSeatsTable();
@@ -1948,12 +1958,14 @@ async function switchMainSection(sectionName) {
     clearSelection();
     // Load config data when switching to config
     await loadStateCategories();
+    await loadIndirectHoldsToggle();
   }
 }
 
 // --- State Categories Config ---
 let stateCategoriesData = [];
 const ALL_STATES = ['Open', 'In Cart', 'Sold', 'Reserved', 'Resold', 'Resale Listed'];
+let requireIndirectHoldsForBlocking = false; // Default: off
 
 async function loadStateCategories() {
   try {
@@ -1969,6 +1981,25 @@ async function loadStateCategories() {
     renderStateCategoryCards();
   } catch (error) {
     console.error('Error loading state categories:', error);
+  }
+}
+
+async function loadIndirectHoldsToggle() {
+  try {
+    const value = await window.seatAPI.getConfig('requireIndirectHoldsForBlocking');
+    requireIndirectHoldsForBlocking = value === 'true';
+    const toggle = document.getElementById('require-indirect-holds-toggle');
+    if (toggle) {
+      toggle.checked = requireIndirectHoldsForBlocking;
+    }
+  } catch (error) {
+    console.error('Error loading indirect holds toggle:', error);
+    // Default to false if error
+    requireIndirectHoldsForBlocking = false;
+    const toggle = document.getElementById('require-indirect-holds-toggle');
+    if (toggle) {
+      toggle.checked = false;
+    }
   }
 }
 
@@ -2166,6 +2197,32 @@ async function addNewCategory() {
   }
 }
 
+// Helper function to compare indirect holds
+function compareIndirectHolds(seat1, seat2) {
+  const holds1 = seat1.seatData?.indirectHolds || [];
+  const holds2 = seat2.seatData?.indirectHolds || [];
+  
+  if (holds1.length !== holds2.length) {
+    return false;
+  }
+  
+  // Create sets of hold keys for comparison
+  const set1 = new Set(holds1.map(h => `${h.holdName}|${h.sourceEvent}`));
+  const set2 = new Set(holds2.map(h => `${h.holdName}|${h.sourceEvent}`));
+  
+  if (set1.size !== set2.size) {
+    return false;
+  }
+  
+  for (const key of set1) {
+    if (!set2.has(key)) {
+      return false;
+    }
+  }
+  
+  return true;
+}
+
 async function saveStateCategories() {
   try {
     // Save all category memberships
@@ -2173,15 +2230,33 @@ async function saveStateCategories() {
       await window.seatAPI.updateStateCategoryMemberships(category.id, category.states || []);
     }
     
+    // Save indirect holds toggle state
+    const toggle = document.getElementById('require-indirect-holds-toggle');
+    if (toggle) {
+      requireIndirectHoldsForBlocking = toggle.checked;
+      await window.seatAPI.setConfig('requireIndirectHoldsForBlocking', String(requireIndirectHoldsForBlocking));
+    }
+    
     alert('Configuration saved successfully!');
+    
+    // If list view is active, update the table to reflect new configuration
+    const listView = document.getElementById('list-view');
+    if (listView && listView.classList.contains('active')) {
+      await updateAvailableSeatsTable();
+    }
   } catch (error) {
     console.error('Error saving state categories:', error);
-    alert('Error saving configuration. Please try again.');
+    const errorMessage = error.message || 'Unknown error';
+    if (errorMessage.includes('config') || errorMessage.includes('relation') || errorMessage.includes('does not exist')) {
+      alert('Error: The config table does not exist. Please run the database migration: npm run db:migrate');
+    } else {
+      alert(`Error saving configuration: ${errorMessage}. Please try again.`);
+    }
   }
 }
 
 async function resetStateCategories() {
-  if (!confirm('This will delete all existing state categories and reset to the default "All" category with all states. Are you sure?')) {
+  if (!confirm('This will delete all existing state categories and reset to the default "All" category with all states, and reset the indirect holds toggle to off. Are you sure?')) {
     return;
   }
   
@@ -2194,10 +2269,24 @@ async function resetStateCategories() {
     // Initialize default category
     await window.seatAPI.initializeDefaultStateCategory();
     
+    // Reset indirect holds toggle to off
+    requireIndirectHoldsForBlocking = false;
+    await window.seatAPI.setConfig('requireIndirectHoldsForBlocking', 'false');
+    const toggle = document.getElementById('require-indirect-holds-toggle');
+    if (toggle) {
+      toggle.checked = false;
+    }
+    
     // Reload categories
     await loadStateCategories();
     
     alert('Configuration reset successfully!');
+    
+    // If list view is active, update the table to reflect new configuration
+    const listView = document.getElementById('list-view');
+    if (listView && listView.classList.contains('active')) {
+      await updateAvailableSeatsTable();
+    }
   } catch (error) {
     console.error('Error resetting state categories:', error);
     alert('Error resetting configuration. Please try again.');
@@ -2271,8 +2360,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     saveConfigBtn.addEventListener('click', saveStateCategories);
   }
   
-  // Initialize state categories (for list view blocking)
+  // Initialize state categories and toggle state (for list view blocking)
   await loadStateCategories();
+  await loadIndirectHoldsToggle();
   
   // Set up view toggle buttons
   document.getElementById('map-view-btn').addEventListener('click', () => switchView('map'));
