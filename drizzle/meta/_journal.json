@@ -1,0 +1,27 @@
+{
+  "version": "5",
+  "dialect": "pg",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1766099118119,
+      "tag": "0000_supreme_supernaut",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1766157394146,
+      "tag": "0001_flimsy_maggott",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1766168112292,
+      "tag": "0002_normal_lady_deathstrike",
+      "breakpoints": true
+    }
+  ]
+}

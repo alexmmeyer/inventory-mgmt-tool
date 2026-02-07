@@ -39,9 +39,6 @@ dist/
 build/
 *.tsbuildinfo
 
-# Drizzle
-drizzle/
-
 # Temporary files
 *.tmp
 *.temp
